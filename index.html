@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Al-Kousar Smart School Shikarpur Academic Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            deep: '#003058',
+                            night: '#0a192f'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .dark body {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            font-family: 'Poppins', sans-serif;
+        }
+        .theme-blue {
+            background-color: #003058;
+        }
+        .dark .theme-blue {
+            background-color: #1e293b;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        /* --- Animated Background Elements --- */
+        .landing-container {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: radial-gradient(circle at center, #00427c 0%, #001a30 100%);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .bg-shapes {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            animation: float 15s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.2; }
+            80% { opacity: 0.2; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        .shape:nth-child(1) { width: 80px; height: 80px; left: 10%; animation-duration: 18s; animation-delay: 0s; }
+        .shape:nth-child(2) { width: 40px; height: 40px; left: 25%; animation-duration: 14s; animation-delay: 2s; }
+        .shape:nth-child(3) { width: 120px; height: 120px; left: 45%; animation-duration: 22s; animation-delay: 4s; }
+        .shape:nth-child(4) { width: 60px; height: 60px; left: 70%; animation-duration: 16s; animation-delay: 1s; }
+        .shape:nth-child(5) { width: 90px; height: 90px; left: 85%; animation-duration: 20s; animation-delay: 6s; }
+        .shape:nth-child(6) { width: 50px; height: 50px; left: 15%; animation-duration: 12s; animation-delay: 8s; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col dark:bg-slate-900 dark:text-slate-200">
+
+    <!-- Header -->
+    <header id="mainHeader" class="theme-blue text-white shadow-lg sticky top-0 z-50 hidden transition-colors duration-300">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2 md:space-x-3 cursor-pointer" onclick="app.goHome()">
+                <div id="schoolLogoContainer" class="bg-white text-blue-900 rounded-lg font-bold text-base md:text-xl h-8 w-8 md:h-10 md:w-10 flex items-center justify-center border-2 border-yellow-500 overflow-hidden">
+                    <span id="logoTextFallback">AK</span>
+                </div>
+                <div>
+                    <h1 class="font-heading font-bold text-sm md:text-xl leading-tight text-white">Al-Kousar Smart School Shikarpur</h1>
+                    <p class="text-[10px] text-gray-300 hidden md:block">Academic Portal</p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-2 md:space-x-4">
+                <button onclick="app.toggleTheme()" id="themeToggle" class="p-2 rounded-lg bg-blue-800/50 hover:bg-blue-700 transition-colors mr-1">
+                    <i data-lucide="moon" class="w-4 h-4 md:w-5 md:h-5 block dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 md:w-5 md:h-5 hidden dark:block text-yellow-400"></i>
+                </button>
+                
+                <button onclick="app.goAbout()" class="text-xs md:text-sm font-medium hover:text-yellow-400 transition-colors mr-2">About Us</button>
+                <button onclick="app.handleAdminClick()" class="flex items-center space-x-1 text-[10px] md:text-xs bg-blue-800 hover:bg-blue-700 px-2 md:px-3 py-1.5 rounded transition-colors border border-blue-600" id="adminToggleBtn">
+                    <i data-lucide="shield" class="w-3 h-3 md:w-4 md:h-4"></i>
+                    <span>Teacher Login</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Registration Screen -->
+    <div id="registrationScreen" class="landing-container">
+        <div class="bg-shapes">
+            <div class="shape"></div><div class="shape"></div><div class="shape"></div>
+            <div class="shape"></div><div class="shape"></div><div class="shape"></div>
+        </div>
+        <div class="bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden relative z-10 fade-in border border-white/20">
+            <div class="p-6 md:p-12 w-full">
+                <div class="flex flex-col items-center mb-6 md:mb-8">
+                    <div id="registerLogoPreview" class="bg-blue-900 text-white rounded-2xl font-bold text-2xl md:text-3xl mb-4 shadow-xl border-2 border-yellow-500 flex items-center justify-center h-14 w-14 md:h-16 md:w-16 overflow-hidden">
+                        <span>AK</span>
+                    </div>
+                    <h2 class="text-2xl md:text-3xl font-bold text-gray-800 font-heading tracking-tight text-center">Assalam-o-Alaikum!<br><span class="text-blue-900">Al-Kousar Smart School Shikarpur</span></h2>
+                    <p class="text-gray-900 font-bold text-xs md:text-sm text-center mt-2 max-w-xs">Enter your details to explore the Smart School's digital library.</p>
+                </div>
+                <form onsubmit="app.registerStudent(event)" class="space-y-4 md:space-y-5">
+                    <div>
+                        <label class="block text-[10px] font-black text-black uppercase tracking-widest mb-1.5 ml-1">Student Full Name</label>
+                        <input type="text" id="studentName" required class="w-full px-4 md:px-5 py-3 md:py-3.5 border border-gray-300 rounded-xl md:rounded-2xl outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all text-base md:text-lg font-bold text-black" placeholder="e.g. Meesam Abbas">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-black text-black uppercase tracking-widest mb-1.5 ml-1">Current Grade / Class</label>
+                        <select id="studentClass" required class="w-full px-4 md:px-5 py-3 md:py-3.5 border border-gray-300 rounded-xl md:rounded-2xl outline-none focus:ring-4 focus:ring-blue-100 focus:border-blue-500 transition-all bg-white text-base md:text-lg font-bold text-black">
+                            <option value="" class="text-gray-400">Choose Class</option>
+                            <option value="nursery">Nursery</option>
+                            <option value="kg">KG / Prep</option>
+                            <option value="c1">Class 1</option>
+                            <option value="c2">Class 2</option>
+                            <option value="c3">Class 3</option>
+                            <option value="c4">Class 4</option>
+                            <option value="c5">Class 5</option>
+                            <option value="c6">Class 6</option>
+                            <option value="c7">Class 7</option>
+                            <option value="c8">Class 8</option>
+                            <option value="c9">Class 9</option>
+                            <option value="c10">Class 10</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="w-full theme-blue text-white py-3 md:py-4 rounded-xl md:rounded-2xl font-bold text-base md:text-lg hover:bg-blue-800 transition-all shadow-xl active:scale-[0.98] mt-4 flex items-center justify-center space-x-2">
+                        <span>Get Started</span><i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Teacher Auth Modal -->
+    <div id="loginModal" class="fixed inset-0 z-[300] hidden flex items-center justify-center p-4 modal-overlay">
+        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="theme-blue p-5 md:p-6 text-white flex justify-between items-center relative">
+                <h3 class="text-lg md:text-xl font-bold font-heading text-center w-full">Teacher Authorization</h3>
+                <button onclick="app.closeLoginModal()" class="text-white hover:opacity-70 transition absolute right-4 top-5"><i data-lucide="x"></i></button>
+            </div>
+            <div class="p-6 md:p-8">
+                <form onsubmit="app.processLogin(event)" class="space-y-4">
+                    <input type="text" id="loginUser" required class="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:border-slate-600" placeholder="Teacher Username">
+                    <input type="password" id="loginPass" required class="w-full px-4 py-3 border rounded-xl outline-none focus:ring-2 focus:ring-blue-500 dark:bg-slate-700 dark:border-slate-600" placeholder="Teacher Password">
+                    <div id="loginError" class="hidden text-red-500 text-xs font-bold">Incorrect credentials.</div>
+                    <button type="submit" class="w-full theme-blue text-white py-4 rounded-xl font-bold hover:opacity-90">Verify & Login</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-grow container mx-auto px-4 py-6 md:py-8 hidden" id="app-root"></main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-900 border-t border-gray-200 dark:border-slate-800 mt-auto hidden transition-colors duration-300" id="mainFooter">
+        <div class="container mx-auto px-4 py-6 md:py-8">
+            <div class="flex flex-col md:flex-row justify-between items-center text-sm text-gray-600 dark:text-slate-400 space-y-4 md:space-y-0">
+                <div class="text-center md:text-left">
+                    <p class="font-bold text-gray-800 dark:text-slate-200">&copy; 2026 Al-Kousar Smart School Shikarpur.</p>
+                    <p class="text-[10px] md:text-xs text-gray-500">Developed by <span class="text-blue-900 dark:text-blue-400">Meesam Abbas</span> & <span class="text-blue-900 dark:text-blue-400">Farhan Hussain</span></p>
+                </div>
+                
+                <!-- Visitor Counter UI -->
+                <div class="flex items-center space-x-2 bg-gray-50 dark:bg-slate-800 px-4 py-2 rounded-full border border-gray-200 dark:border-slate-700">
+                    <div class="flex items-center space-x-1">
+                        <i data-lucide="eye" class="w-4 h-4 text-blue-600 dark:text-blue-400"></i>
+                        <span class="text-[10px] md:text-xs font-bold text-gray-500 uppercase tracking-tighter">Total Visitors</span>
+                    </div>
+                    <div id="visitorCountDisplay" class="font-mono text-sm md:text-base font-black text-blue-900 dark:text-blue-300">0000</div>
+                </div>
+
+                <div class="flex space-x-6 font-medium text-xs md:text-sm">
+                    <button onclick="app.goAbout()" class="hover:text-blue-900 dark:hover:text-blue-400 transition underline">About Developers</button>
+                    <a href="tel:+923123477418" class="hover:text-blue-900 dark:hover:text-blue-400 transition underline">Support</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const initialData = {
+            classes: [
+                { id: 'nursery', name: 'Nursery', icon: 'baby' },
+                { id: 'kg', name: 'KG / Prep', icon: 'blocks' },
+                { id: 'c1', name: 'Class 1', icon: 'pencil' },
+                { id: 'c2', name: 'Class 2', icon: 'book-open' },
+                { id: 'c3', name: 'Class 3', icon: 'backpack' },
+                { id: 'c4', name: 'Class 4', icon: 'calculator' },
+                { id: 'c5', name: 'Class 5', icon: 'microscope' },
+                { id: 'c6', name: 'Class 6', icon: 'flask-conical' },
+                { id: 'c7', name: 'Class 7', icon: 'globe' },
+                { id: 'c8', name: 'Class 8', icon: 'dna' },
+                { id: 'c9', name: 'Class 9', icon: 'atom' },
+                { id: 'c10', name: 'Class 10', icon: 'graduation-cap' }
+            ],
+            subjects: {
+                'default': [
+                    { id: 'eng', name: 'English', color: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300', icon: 'book-a' },
+                    { id: 'math', name: 'Mathematics', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300', icon: 'calculator' },
+                    { id: 'sci', name: 'Science', color: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300', icon: 'flask-conical' }
+                ]
+            },
+            chapters: {},
+            branding: {
+                logoUrl: ""
+            }
+        };
+
+        const app = {
+            data: initialData,
+            state: { 
+                student: null, 
+                view: 'home', 
+                selectedClass: null, 
+                selectedSubject: null, 
+                selectedChapter: null, 
+                isAdmin: false, 
+                isLoggedIn: false,
+                editingPost: null 
+            },
+            auth: { user: 'admin', pass: 'teacher123' },
+
+            init() { 
+                const savedData = localStorage.getItem('alkousar_portal_data');
+                if(savedData) {
+                    const parsed = JSON.parse(savedData);
+                    this.data = { ...this.data, ...parsed };
+                }
+                if (localStorage.getItem('alkousar_theme') === 'dark') document.documentElement.classList.add('dark');
+                
+                this.handleVisitorCounter();
+                this.updateLogoUI();
+                this.render(); 
+                lucide.createIcons(); 
+            },
+
+            handleVisitorCounter() {
+                // Initialize or increment visitor count in localStorage
+                let count = localStorage.getItem('alkousar_visitor_count');
+                if (!count) {
+                    count = 2480; // Start with a realistic seed number
+                }
+                count = parseInt(count) + 1;
+                localStorage.setItem('alkousar_visitor_count', count);
+                
+                // Display the count with padding
+                const display = document.getElementById('visitorCountDisplay');
+                if (display) {
+                    display.innerText = count.toString().padStart(4, '0');
+                }
+            },
+
+            saveData() { localStorage.setItem('alkousar_portal_data', JSON.stringify(this.data)); },
+
+            updateLogoUI() {
+                const containers = ['schoolLogoContainer', 'registerLogoPreview'];
+                containers.forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        if (this.data.branding && this.data.branding.logoUrl) {
+                            el.innerHTML = `<img src="${this.data.branding.logoUrl}" class="w-full h-full object-cover">`;
+                        } else {
+                            el.innerHTML = `<span>AK</span>`;
+                        }
+                    }
+                });
+            },
+
+            toggleTheme() {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('alkousar_theme', isDark ? 'dark' : 'light');
+                lucide.createIcons();
+            },
+
+            registerStudent(e) {
+                e.preventDefault();
+                this.state.student = { name: document.getElementById('studentName').value, class: document.getElementById('studentClass').value };
+                document.getElementById('registrationScreen').classList.add('hidden');
+                document.getElementById('mainHeader').classList.remove('hidden');
+                document.getElementById('mainFooter').classList.remove('hidden');
+                document.getElementById('app-root').classList.remove('hidden');
+                this.render();
+            },
+
+            handleAdminClick() { if (this.state.isLoggedIn) this.logoutTeacher(); else this.openLoginModal(); },
+            openLoginModal() { document.getElementById('loginModal').classList.remove('hidden'); },
+            closeLoginModal() { document.getElementById('loginModal').classList.add('hidden'); },
+
+            processLogin(e) {
+                e.preventDefault();
+                const u = document.getElementById('loginUser').value;
+                const p = document.getElementById('loginPass').value;
+                if (u === this.auth.user && p === this.auth.pass) {
+                    this.state.isLoggedIn = true; this.state.isAdmin = true;
+                    this.state.view = 'admin_dashboard';
+                    this.closeLoginModal(); this.updateAdminButtonUI(); this.render();
+                } else document.getElementById('loginError').classList.remove('hidden');
+            },
+
+            logoutTeacher() {
+                this.state.isLoggedIn = false; this.state.isAdmin = false;
+                this.state.view = 'home';
+                this.updateAdminButtonUI(); this.render();
+            },
+
+            updateAdminButtonUI() {
+                const btn = document.getElementById('adminToggleBtn');
+                if(this.state.isAdmin) {
+                    btn.classList.add('bg-red-600');
+                    btn.innerHTML = `<i data-lucide="log-out" class="w-3 h-3 md:w-4 md:h-4"></i><span>Exit Teacher Mode</span>`;
+                } else {
+                    btn.classList.remove('bg-red-600');
+                    btn.innerHTML = `<i data-lucide="shield" class="w-3 h-3 md:w-4 md:h-4"></i><span>Teacher Login</span>`;
+                }
+                lucide.createIcons();
+            },
+
+            goHome() { this.state.view = 'home'; this.state.selectedClass = null; this.state.selectedSubject = null; this.render(); },
+            goAbout() { this.state.view = 'about'; this.render(); },
+            goAdminDashboard() { this.state.view = 'admin_dashboard'; this.render(); },
+            selectClass(id) { this.state.selectedClass = this.data.classes.find(c => c.id === id); this.state.view = 'class'; this.render(); },
+            selectSubject(id) { 
+                const subs = this.data.subjects[this.state.selectedClass.id] || this.data.subjects['default'];
+                this.state.selectedSubject = subs.find(s => s.id === id); this.state.view = 'subject'; this.render(); 
+            },
+            selectChapter(id) {
+                const key = `${this.state.selectedClass.id}-${this.state.selectedSubject.id}`;
+                const chs = this.data.chapters[key] || [];
+                this.state.selectedChapter = chs.find(c => c.id === id); this.state.view = 'chapter'; this.render();
+            },
+
+            insertFormat(tag) {
+                const textarea = document.getElementById('postContent');
+                const start = textarea.selectionStart;
+                const end = textarea.selectionEnd;
+                const text = textarea.value;
+                const before = text.substring(0, start);
+                const after = text.substring(end, text.length);
+                const selected = text.substring(start, end);
+                
+                let formatted = "";
+                switch(tag) {
+                    case 'h1': formatted = `<h1>${selected || 'Heading 1'}</h1>`; break;
+                    case 'h2': formatted = `<h2>${selected || 'Heading 2'}</h2>`; break;
+                    case 'p': formatted = `<p>${selected || 'Paragraph text'}</p>`; break;
+                    case 'b': formatted = `<b>${selected || 'Bold Text'}</b>`; break;
+                    case 'li': formatted = `<li>${selected || 'List item'}</li>`; break;
+                    case 'br': formatted = `<br>`; break;
+                }
+                
+                textarea.value = before + formatted + after;
+                textarea.focus();
+            },
+
+            submitPost(e) {
+                e.preventDefault();
+                const classId = document.getElementById('postClass').value;
+                const subId = document.getElementById('postSubject').value;
+                const title = document.getElementById('postTitle').value;
+                const desc = document.getElementById('postDesc').value;
+                const content = document.getElementById('postContent').value;
+
+                if(!classId || !subId || !title) {
+                    alert("Please fill required fields (Class, Subject, Title)");
+                    return;
+                }
+
+                const key = `${classId}-${subId}`;
+                if(!this.data.chapters[key]) this.data.chapters[key] = [];
+                
+                if (this.state.editingPost) {
+                    const { classId: oldC, subjectId: oldS, id } = this.state.editingPost;
+                    const oldKey = `${oldC}-${oldS}`;
+                    this.data.chapters[oldKey] = this.data.chapters[oldKey].filter(c => c.id !== id);
+                    const updatedChapter = {
+                        id: id,
+                        title: title,
+                        desc: desc || 'Academic Topic',
+                        content: { notes: content || '<p>No content provided.</p>' }
+                    };
+                    this.data.chapters[key].push(updatedChapter);
+                    this.state.editingPost = null;
+                    alert('Post Updated Successfully!');
+                } else {
+                    const newChapter = {
+                        id: 'ch_' + Date.now(),
+                        title: title,
+                        desc: desc || 'Academic Topic',
+                        content: { notes: content || '<p>No content provided.</p>' }
+                    };
+                    this.data.chapters[key].push(newChapter);
+                    alert('Topic Posted Successfully!');
+                }
+
+                this.saveData();
+                e.target.reset();
+                this.render();
+            },
+
+            editPost(classId, subId, chId) {
+                const key = `${classId}-${subId}`;
+                const ch = this.data.chapters[key].find(c => c.id === chId);
+                if (!ch) return;
+                this.state.editingPost = { classId, subjectId: subId, id: chId };
+                this.render(); 
+                document.getElementById('postClass').value = classId;
+                document.getElementById('postSubject').value = subId;
+                document.getElementById('postTitle').value = ch.title;
+                document.getElementById('postDesc').value = ch.desc;
+                document.getElementById('postContent').value = ch.content.notes;
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            cancelEdit() {
+                this.state.editingPost = null;
+                this.render();
+            },
+
+            removeChapter(classId, subjectId, chId) {
+                if(!confirm("Delete this topic forever?")) return;
+                const key = `${classId}-${subjectId}`;
+                if(this.data.chapters[key]) {
+                    this.data.chapters[key] = this.data.chapters[key].filter(c => c.id !== chId);
+                    this.saveData(); this.render();
+                }
+            },
+
+            addSubject(e) {
+                e.preventDefault();
+                const classId = document.getElementById('targetClass').value;
+                const subName = document.getElementById('newSubName').value;
+                const subIcon = document.getElementById('newSubIcon').value || 'book';
+                if(!classId || !subName) return;
+                if(!this.data.subjects[classId]) {
+                    this.data.subjects[classId] = JSON.parse(JSON.stringify(this.data.subjects['default']));
+                }
+                const newSub = { 
+                    id: 'sub_' + Date.now(), 
+                    name: subName, 
+                    icon: subIcon, 
+                    color: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' 
+                };
+                this.data.subjects[classId].push(newSub);
+                this.saveData(); 
+                e.target.reset();
+                this.render();
+            },
+
+            removeSubject(classId, subId) {
+                if(!confirm("Remove this subject? Students won't see it anymore.")) return;
+                if (classId === 'default') {
+                    this.data.subjects['default'] = this.data.subjects['default'].filter(s => s.id !== subId);
+                } else {
+                    if (this.data.subjects[classId]) {
+                        this.data.subjects[classId] = this.data.subjects[classId].filter(s => s.id !== subId);
+                    }
+                }
+                this.saveData(); 
+                this.render();
+            },
+
+            updateLogo(e) {
+                e.preventDefault();
+                const url = document.getElementById('logoUrlInput').value;
+                if (!this.data.branding) this.data.branding = {};
+                this.data.branding.logoUrl = url;
+                this.saveData();
+                this.updateLogoUI();
+                alert('School Logo updated successfully!');
+                this.render();
+            },
+
+            addClass(e) {
+                e.preventDefault();
+                const name = document.getElementById('newClassName').value;
+                if(!name) return;
+                const id = 'class_' + Date.now();
+                this.data.classes.push({ id, name, icon: 'book' });
+                this.saveData(); this.render();
+            },
+
+            removeClass(id) {
+                if(!confirm("Warning: Removing a class will hide its subjects. Continue?")) return;
+                this.data.classes = this.data.classes.filter(c => c.id !== id);
+                this.saveData(); this.render();
+            },
+
+            render() {
+                const root = document.getElementById('app-root');
+                if (!this.state.student) return;
+                root.innerHTML = '';
+                if (this.state.view !== 'home' && this.state.view !== 'admin_dashboard') root.appendChild(this.renderBreadcrumbs());
+                
+                switch (this.state.view) {
+                    case 'home': root.appendChild(this.renderHome()); break;
+                    case 'class': root.appendChild(this.renderClassView()); break;
+                    case 'subject': root.appendChild(this.renderSubjectView()); break;
+                    case 'chapter': root.appendChild(this.renderChapterView()); break;
+                    case 'about': root.appendChild(this.renderAbout()); break;
+                    case 'admin_dashboard': root.appendChild(this.renderAdminDashboard()); break;
+                }
+                lucide.createIcons();
+            },
+
+            renderBreadcrumbs() {
+                const d = document.createElement('div'); d.className = 'flex items-center justify-between mb-6 pb-2 border-b border-gray-100 dark:border-slate-800';
+                const crumbs = document.createElement('div');
+                crumbs.className = 'flex items-center space-x-2 text-[10px] md:text-sm text-gray-500 dark:text-slate-400 font-medium overflow-x-auto whitespace-nowrap';
+                crumbs.innerHTML = `<span class="cursor-pointer hover:text-blue-600" onclick="app.goHome()">Home</span>`;
+                if (this.state.selectedClass) crumbs.innerHTML += `<span>/</span><span onclick="app.selectClass('${this.state.selectedClass.id}')" class="cursor-pointer hover:text-blue-600">${this.state.selectedClass.name}</span>`;
+                if (this.state.selectedSubject) crumbs.innerHTML += `<span>/</span><span onclick="app.selectSubject('${this.state.selectedSubject.id}')" class="cursor-pointer hover:text-blue-600">${this.state.selectedSubject.name}</span>`;
+                if (this.state.selectedChapter) crumbs.innerHTML += `<span>/</span><span class="text-gray-900 dark:text-slate-200">${this.state.selectedChapter.title}</span>`;
+                d.appendChild(crumbs);
+                if (this.state.isAdmin) {
+                    const adminBack = document.createElement('button');
+                    adminBack.onclick = () => app.goAdminDashboard();
+                    adminBack.className = "flex items-center space-x-1 text-[10px] md:text-xs bg-gray-100 dark:bg-slate-800 hover:bg-gray-200 dark:hover:bg-slate-700 text-gray-700 dark:text-slate-300 font-bold px-3 py-1.5 rounded-lg transition border border-gray-300 dark:border-slate-600 ml-4 shrink-0";
+                    adminBack.innerHTML = `<i data-lucide="layout-dashboard" class="w-3 h-3 md:w-4 md:h-4"></i><span>Admin Panel</span>`;
+                    d.appendChild(adminBack);
+                }
+                return d;
+            },
+
+            renderHome() {
+                const c = document.createElement('div'); c.className = 'fade-in';
+                c.innerHTML = `
+                    <div class="mb-6 md:mb-10 bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 flex items-center space-x-4">
+                        <div class="bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-500 h-12 w-12 md:h-16 md:w-16 rounded-xl flex items-center justify-center shrink-0"><i data-lucide="user" class="w-6 h-6 md:w-8 md:h-8"></i></div>
+                        <div class="flex-grow">
+                            <h2 class="text-xl md:text-3xl font-bold text-gray-800 dark:text-slate-100">Assalam-o-Alaikum, ${this.state.student.name}!</h2>
+                            <p class="text-xs md:text-sm text-gray-500 dark:text-slate-400">Welcome to Al-Kousar Smart School Shikarpur. Pick your class to view materials.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 md:gap-6">
+                        ${this.data.classes.map(cls => `<div onclick="app.selectClass('${cls.id}')" class="bg-white dark:bg-slate-800 p-4 md:p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm text-center cursor-pointer card-hover transition-all"><div class="w-10 h-10 md:w-12 md:h-12 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-xl flex items-center justify-center mx-auto mb-3"><i data-lucide="${cls.icon || 'book'}" class="w-5 h-5"></i></div><h3 class="font-bold text-xs md:text-sm dark:text-slate-200">${cls.name}</h3></div>`).join('')}
+                    </div>`;
+                return c;
+            },
+
+            renderClassView() {
+                const c = document.createElement('div'); const s = this.data.subjects[this.state.selectedClass.id] || this.data.subjects['default'];
+                c.innerHTML = `<h2 class="text-xl md:text-2xl font-bold mb-6 text-gray-800 dark:text-slate-100">${this.state.selectedClass.name} Subjects</h2><div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">${s.map(sub => `<div onclick="app.selectSubject('${sub.id}')" class="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-gray-100 dark:border-slate-700 card-hover cursor-pointer flex items-center space-x-4"><div class="p-3 rounded-xl ${sub.color}"><i data-lucide="${sub.icon}"></i></div><span class="font-bold text-base md:text-xl dark:text-slate-100">${sub.name}</span></div>`).join('')}</div>`;
+                return c;
+            },
+
+            renderSubjectView() {
+                const key = `${this.state.selectedClass.id}-${this.state.selectedSubject.id}`;
+                const chs = this.data.chapters[key] || [];
+                const c = document.createElement('div');
+                c.innerHTML = `
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl md:text-2xl font-bold dark:text-slate-100">${this.state.selectedSubject.name} Topics</h2>
+                    </div>
+                    <div class="space-y-3">
+                        ${chs.length ? chs.map(ch => `<div onclick="app.selectChapter('${ch.id}')" class="bg-white dark:bg-slate-800 p-4 rounded-xl border dark:border-slate-700 shadow-sm hover:shadow-md cursor-pointer flex justify-between items-center group transition-all"><div class="flex-grow"><h4 class="font-bold text-base group-hover:text-blue-600 dark:group-hover:text-blue-400 dark:text-slate-200">${ch.title}</h4><p class="text-xs text-gray-500 dark:text-slate-400">${ch.desc}</p></div><i data-lucide="chevron-right" class="w-5 h-5 text-gray-300 group-hover:text-blue-500 transition-all"></i></div>`).join('') : '<div class="bg-gray-100 dark:bg-slate-800/50 p-8 text-center rounded-2xl text-gray-500 dark:text-slate-400 text-sm border dark:border-slate-700 border-dashed">No topics posted yet for this subject.</div>'}
+                    </div>`;
+                return c;
+            },
+
+            renderChapterView() {
+                const c = document.createElement('div');
+                c.innerHTML = `<div class="bg-white dark:bg-slate-800 p-6 md:p-10 rounded-2xl border dark:border-slate-700 shadow-sm"><div class="mb-6 border-b dark:border-slate-700 pb-4"><h2 class="text-xl md:text-3xl font-bold text-blue-900 dark:text-blue-400">${this.state.selectedChapter.title}</h2><p class="text-sm text-gray-500 dark:text-slate-400 mt-1">${this.state.selectedChapter.desc}</p></div><div class="prose dark:prose-invert max-w-none text-gray-700 dark:text-slate-300 leading-relaxed">${this.state.selectedChapter.content.notes}</div></div>`;
+                return c;
+            },
+
+            renderAbout() {
+                const c = document.createElement('div'); c.className = 'fade-in space-y-8';
+                c.innerHTML = `
+                    <div class="theme-blue p-8 md:p-12 rounded-[2rem] text-white text-center shadow-2xl relative overflow-hidden">
+                        <div class="relative z-10"><h2 class="text-3xl md:text-5xl font-bold mb-4 font-heading">Our Mission</h2><p class="text-blue-100 text-base md:text-xl max-w-3xl mx-auto">Providing quality digital education to the students of Shikarpur.</p></div>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl border dark:border-slate-700 shadow-sm text-center">
+                            <div class="w-20 h-20 bg-blue-100 dark:bg-blue-900/30 text-blue-900 dark:text-blue-400 rounded-full flex items-center justify-center mx-auto mb-6"><i data-lucide="code" class="w-10 h-10"></i></div>
+                            <h3 class="text-2xl font-bold dark:text-slate-100">Meesam Abbas</h3><p class="text-blue-600 dark:text-blue-400 font-semibold">Lead Developer</p>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-8 rounded-3xl border dark:border-slate-700 shadow-sm text-center">
+                            <div class="w-20 h-20 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-800 dark:text-yellow-500 rounded-full flex items-center justify-center mx-auto mb-6"><i data-lucide="layout" class="w-10 h-10"></i></div>
+                            <h3 class="text-2xl font-bold dark:text-slate-100">Farhan Hussain</h3><p class="text-yellow-600 dark:text-yellow-500 font-semibold">UI/UX Designer</p>
+                        </div>
+                    </div>`;
+                return c;
+            },
+
+            renderAdminDashboard() {
+                const c = document.createElement('div'); c.className = 'fade-in space-y-6';
+                const allSubjectPool = [...this.data.subjects['default']];
+                Object.values(this.data.subjects).forEach(list => {
+                    list.forEach(s => {
+                        if(!allSubjectPool.find(x => x.id === s.id)) allSubjectPool.push(s);
+                    })
+                });
+
+                c.innerHTML = `
+                    <div class="flex justify-between items-center mb-6"><h2 class="text-2xl font-bold dark:text-slate-100">Teacher Management Console</h2></div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border-2 ${this.state.editingPost ? 'border-orange-500' : 'border-blue-500'} shadow-xl">
+                        <h3 class="text-xl font-bold mb-4 flex items-center space-x-2 ${this.state.editingPost ? 'text-orange-600' : 'text-blue-700'} dark:text-blue-400">
+                            <i data-lucide="${this.state.editingPost ? 'edit' : 'file-plus'}"></i>
+                            <span>${this.state.editingPost ? 'Edit Academic Content' : 'Post New Academic Content'}</span>
+                        </h3>
+                        <form onsubmit="app.submitPost(event)" class="space-y-4">
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Target Class</label>
+                                    <select id="postClass" required class="w-full px-4 py-2 border dark:border-slate-600 rounded-lg text-sm bg-gray-50 dark:bg-slate-700">
+                                        <option value="">Select Class</option>
+                                        ${this.data.classes.map(cls => `<option value="${cls.id}">${cls.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Select Subject</label>
+                                    <select id="postSubject" required class="w-full px-4 py-2 border dark:border-slate-600 rounded-lg text-sm bg-gray-50 dark:bg-slate-700">
+                                        <option value="">Select Subject</option>
+                                        ${allSubjectPool.map(sub => `<option value="${sub.id}">${sub.name}</option>`).join('')}
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Topic Title</label>
+                                <input type="text" id="postTitle" required placeholder="e.g. Parts of Speech, Newton's Laws" class="w-full px-4 py-2 border dark:border-slate-600 rounded-lg text-sm dark:bg-slate-700 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Brief Description</label>
+                                <input type="text" id="postDesc" placeholder="Short summary for the list view" class="w-full px-4 py-2 border dark:border-slate-600 rounded-lg text-sm dark:bg-slate-700 outline-none">
+                            </div>
+                            <div class="space-y-2">
+                                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Lesson Content (Rich Text)</label>
+                                <div class="flex flex-wrap gap-2 p-2 bg-gray-100 dark:bg-slate-900 rounded-t-lg border-x border-t dark:border-slate-600">
+                                    <button type="button" onclick="app.insertFormat('h1')" class="px-2 py-1 bg-white dark:bg-slate-700 rounded text-xs font-bold border dark:border-slate-500">H1</button>
+                                    <button type="button" onclick="app.insertFormat('h2')" class="px-2 py-1 bg-white dark:bg-slate-700 rounded text-xs font-bold border dark:border-slate-500">H2</button>
+                                    <button type="button" onclick="app.insertFormat('b')" class="px-2 py-1 bg-white dark:bg-slate-700 rounded text-xs font-bold border dark:border-slate-500">Bold</button>
+                                    <button type="button" onclick="app.insertFormat('p')" class="px-2 py-1 bg-white dark:bg-slate-700 rounded text-xs font-bold border dark:border-slate-500">P</button>
+                                    <button type="button" onclick="app.insertFormat('li')" class="px-2 py-1 bg-white dark:bg-slate-700 rounded text-xs font-bold border dark:border-slate-500">List Item</button>
+                                    <button type="button" onclick="app.insertFormat('br')" class="px-2 py-1 bg-white dark:bg-slate-700 rounded text-xs font-bold border dark:border-slate-500">Break</button>
+                                </div>
+                                <textarea id="postContent" rows="8" placeholder="Write the full lesson notes here using HTML tags..." class="w-full px-4 py-2 border dark:border-slate-600 rounded-b-lg text-sm dark:bg-slate-700 outline-none resize-none font-mono"></textarea>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button type="submit" class="flex-grow ${this.state.editingPost ? 'bg-orange-600' : 'theme-blue'} text-white py-3 rounded-xl font-bold hover:opacity-90 transition-all shadow-lg flex items-center justify-center space-x-2">
+                                    <i data-lucide="${this.state.editingPost ? 'save' : 'send'}" class="w-5 h-5"></i>
+                                    <span>${this.state.editingPost ? 'Update Content' : 'Publish to Students'}</span>
+                                </button>
+                                ${this.state.editingPost ? `<button type="button" onclick="app.cancelEdit()" class="bg-gray-200 dark:bg-slate-700 px-6 py-3 rounded-xl font-bold">Cancel</button>` : ''}
+                            </div>
+                        </form>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border dark:border-slate-700 shadow-sm">
+                            <h3 class="font-bold mb-4 flex items-center space-x-2 text-blue-900 dark:text-blue-400"><i data-lucide="book-open"></i><span>Subject Management</span></h3>
+                            <form onsubmit="app.addSubject(event)" class="space-y-3 mb-6">
+                                <select id="targetClass" required class="w-full px-3 py-2 border dark:border-slate-600 rounded-lg text-xs dark:bg-slate-700">
+                                    <option value="">Select Class to add subject</option>
+                                    <option value="default">Global Default (All Classes)</option>
+                                    ${this.data.classes.map(cls => `<option value="${cls.id}">${cls.name}</option>`).join('')}
+                                </select>
+                                <div class="flex space-x-2">
+                                    <input type="text" id="newSubName" placeholder="Subject Name (e.g. Arabic)" class="flex-grow px-3 py-2 border dark:border-slate-600 rounded-lg text-xs dark:bg-slate-700 outline-none">
+                                    <input type="text" id="newSubIcon" placeholder="Lucide icon" class="w-24 px-3 py-2 border dark:border-slate-600 rounded-lg text-xs dark:bg-slate-700 outline-none">
+                                    <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Add</button>
+                                </div>
+                            </form>
+                            <div class="max-h-60 overflow-y-auto space-y-4">
+                                <h4 class="text-[10px] font-black uppercase text-gray-400">Current Subjects By Class</h4>
+                                ${Object.keys(this.data.subjects).map(cId => {
+                                    const cName = cId === 'default' ? 'Global Default' : (this.data.classes.find(c => c.id === cId)?.name || cId);
+                                    return `
+                                        <div class="space-y-1">
+                                            <div class="text-[10px] font-bold text-blue-600">${cName}</div>
+                                            <div class="flex flex-wrap gap-2">
+                                                ${this.data.subjects[cId].map(s => `
+                                                    <div class="flex items-center space-x-1 bg-gray-100 dark:bg-slate-700 px-2 py-1 rounded text-[10px] border dark:border-slate-600">
+                                                        <span>${s.name}</span>
+                                                        <button onclick="app.removeSubject('${cId}', '${s.id}')" class="text-red-500 ml-1"><i data-lucide="x" class="w-2.5 h-2.5"></i></button>
+                                                    </div>
+                                                `).join('')}
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border dark:border-slate-700 shadow-sm">
+                            <h3 class="font-bold mb-4 flex items-center space-x-2 text-blue-900 dark:text-blue-400"><i data-lucide="layout-grid"></i><span>Manage Classes</span></h3>
+                            <form onsubmit="app.addClass(event)" class="flex space-x-2 mb-4">
+                                <input type="text" id="newClassName" placeholder="New Class Name" class="flex-grow px-4 py-2 border dark:border-slate-600 rounded-lg text-sm dark:bg-slate-700 outline-none">
+                                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-xs font-bold">Add</button>
+                            </form>
+                            <div class="max-h-40 overflow-y-auto space-y-2 border-t pt-4 dark:border-slate-700">
+                                ${this.data.classes.map(cls => `<div class="flex justify-between items-center p-2 bg-gray-50 dark:bg-slate-700 rounded-lg border dark:border-slate-600"><span class="text-sm font-medium">${cls.name}</span><button onclick="app.removeClass('${cls.id}')" class="text-red-500 hover:bg-red-50 p-1 rounded"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border dark:border-slate-700 shadow-sm">
+                        <h3 class="font-bold mb-4 text-blue-900 dark:text-blue-400 flex items-center space-x-2"><i data-lucide="list"></i><span>Live Postings</span></h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead class="border-b dark:border-slate-700 text-gray-500">
+                                    <tr>
+                                        <th class="py-2">Class / Subject</th>
+                                        <th class="py-2">Topic Title</th>
+                                        <th class="py-2 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${Object.keys(this.data.chapters).map(key => {
+                                        const [cId, sId] = key.split('-');
+                                        const cls = this.data.classes.find(c => c.id === cId)?.name || cId;
+                                        const sub = allSubjectPool.find(s => s.id === sId)?.name || sId;
+                                        return this.data.chapters[key].map(ch => `
+                                            <tr class="border-b dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 transition-colors">
+                                                <td class="py-3 font-medium text-xs text-gray-500">${cls} <i data-lucide="arrow-right" class="inline w-3 h-3"></i> ${sub}</td>
+                                                <td class="py-3 font-bold">${ch.title}</td>
+                                                <td class="py-3 text-right">
+                                                    <div class="flex justify-end space-x-2">
+                                                        <button onclick="app.editPost('${cId}', '${sId}', '${ch.id}')" class="text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 p-1.5 rounded" title="Edit Topic"><i data-lucide="edit" class="w-4 h-4"></i></button>
+                                                        <button onclick="app.removeChapter('${cId}', '${sId}', '${ch.id}')" class="text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 p-1.5 rounded" title="Delete Topic"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        `).join('');
+                                    }).join('') || '<tr><td colspan="3" class="text-center py-6 text-gray-400 italic">No topics have been published yet.</td></tr>'}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border dark:border-slate-700 shadow-sm max-w-md">
+                        <h3 class="font-bold mb-4 flex items-center space-x-2 text-blue-900 dark:text-blue-400"><i data-lucide="image"></i><span>Logo Settings</span></h3>
+                        <form onsubmit="app.updateLogo(event)" class="space-y-4">
+                            <input type="url" id="logoUrlInput" value="${this.data.branding?.logoUrl || ''}" placeholder="Image URL for School Logo" class="w-full px-4 py-2 border dark:border-slate-600 rounded-lg text-sm dark:bg-slate-700 outline-none">
+                            <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg font-bold text-sm">Update Logo</button>
+                        </form>
+                    </div>`;
+                return c;
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
